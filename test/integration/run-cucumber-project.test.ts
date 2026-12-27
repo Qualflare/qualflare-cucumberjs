@@ -158,6 +158,15 @@ describe('qualflare-cucumberjs against a real cucumber-js run', () => {
       expect(row2).toBeDefined();
       expect(row2.properties).toMatchObject({ a: '4', b: '5', sum: '9' });
 
+      // Rows without a name of their own say which row they are.
+      const sameName = allCases.filter((c) => c.name === 'sums').map((c) => c.properties.fullTitle);
+      expect(sameName).toEqual([
+        'Scenario outline › sums › small #1',
+        'Scenario outline › sums › small #2',
+        'Scenario outline › sums › large #1',
+      ]);
+      expect(row1.properties.fullTitle).toBeUndefined();
+
       // Data Table / Doc String — no dedicated wire field, encoded as a
       // Parameter on the step (see docs/LIMITATIONS.md).
       const tableCase = allCases.find((c) => c.name === 'a step with a data table');

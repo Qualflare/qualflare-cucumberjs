@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { collapseAttempts, type AttemptSnapshot } from '../../src/formatter/case-builder.js';
+import type { GherkinDocument, Pickle } from '@cucumber/messages';
+
+import { buildCase, collapseAttempts, type AttemptSnapshot } from '../../src/formatter/case-builder.js';
+import { GherkinIndex } from '../../src/formatter/gherkin-index.js';
 
 function attempt(overrides: Partial<AttemptSnapshot> = {}): AttemptSnapshot {
   return {
@@ -86,5 +89,47 @@ describe('collapseAttempts', () => {
   it('returns undefined steps when there are neither real nor manual steps', () => {
     const result = collapseAttempts([attempt({ steps: [], manualSteps: [] })]);
     expect(result.steps).toBeUndefined();
+  });
+});
+
+describe('fullTitle of a Scenario Outline row', () => {
+  const table = (name: string, ...rows: string[]) => ({
+    name,
+    tableHeader: { cells: [{ value: 'method' }] },
+    tableBody: rows.map((id) => ({ id, cells: [{ value: id }] })),
+  });
+
+  /** The full title sent for one pickle of the scenario `name` in the feature Cart. */
+  function fullTitleOf(name: string, pickleName: string, rowId: string | undefined, examples: unknown[], rule?: string) {
+    const scenario = { scenario: { id: 's', name, steps: [], examples } };
+    const gherkin = new GherkinIndex();
+    gherkin.add({
+      uri: 'cart.feature',
+      feature: { name: 'Cart', children: rule ? [{ rule: { name: rule, children: [scenario] } }] : [scenario] },
+    } as unknown as GherkinDocument);
+    const pickle = { name: pickleName, tags: [], astNodeIds: rowId ? ['s', rowId] : ['s'], location: { line: 9 } };
+    const built = buildCase('cart.feature', pickle as unknown as Pickle, collapseAttempts([attempt()]), gherkin);
+    expect(built.case.name).toBe(pickleName);
+    expect(built.case.id).toBe(`cart.feature:9#${pickleName}`);
+    return built.case.properties?.['fullTitle'];
+  }
+
+  it('has the table and the position of the row in it', () => {
+    const examples = [table('small', 'a', 'b'), table('large', 'c')];
+    expect(fullTitleOf('Pay', 'Pay', 'b', examples)).toBe('Cart › Pay › small #2');
+    expect(fullTitleOf('Pay', 'Pay', 'c', examples)).toBe('Cart › Pay › large #1');
+    expect(fullTitleOf('Pay', 'Pay', 'c', examples, 'Members')).toBe('Cart › Members › Pay › large #1');
+  });
+
+  it('counts on over tables with the same name or none', () => {
+    const examples = [table('', 'a', 'b'), table('small', 'c'), table('', 'd'), table('small', 'e')];
+    expect(fullTitleOf('Pay', 'Pay', 'a', examples)).toBe('Cart › Pay › #1');
+    expect(fullTitleOf('Pay', 'Pay', 'd', examples)).toBe('Cart › Pay › #3');
+    expect(fullTitleOf('Pay', 'Pay', 'e', examples)).toBe('Cart › Pay › small #2');
+  });
+
+  it('is absent for a row that has a name of its own, and for a plain scenario', () => {
+    expect(fullTitleOf('Pay by <method>', 'Pay by card', 'a', [table('small', 'a')])).toBeUndefined();
+    expect(fullTitleOf('Open', 'Open', undefined, [])).toBeUndefined();
   });
 });

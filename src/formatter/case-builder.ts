@@ -201,6 +201,12 @@ export function buildCase(uri: string, pickle: Pickle, collapsed: CollapsedResul
   }
 
   const properties: Record<string, string> = { ...examplesRowProperties(scenarioEntry, pickle), ...collapsed.properties };
+  const row = scenarioEntry && outlineRow(scenarioEntry.scenario, pickle);
+  if (row) {
+    // Qualflare names the row by this. `name` and `id` stay as they are: the server finds the
+    // history the scenario already has by them.
+    properties['fullTitle'] = [featureName, ruleName, pickle.name, row].filter((t) => t?.trim()).join(' › ');
+  }
 
   // `pickle.tags` already has Feature/Rule `@tag`s inherited/flattened onto
   // every scenario by cucumber-js itself — no manual inheritance needed.
@@ -272,4 +278,32 @@ function examplesRowProperties(
     return properties;
   }
   return {};
+}
+
+/** Which row of a Scenario Outline a pickle is, `small #2`: the name of the Examples table and
+ * the position in it. All rows of `Pay` are called "Pay", so without it they are one test case.
+ * Undefined for a plain scenario, and for an outline like `Pay by <method>`, whose rows have
+ * names of their own.
+ *
+ * The count goes on over tables with the same name, or without one: a position must not be
+ * that of two rows. */
+function outlineRow(
+  scenario: { name: string; examples: readonly { name: string; tableBody: readonly { id: string }[] }[] },
+  pickle: Pickle,
+): string | undefined {
+  if (pickle.name !== scenario.name) {
+    return undefined;
+  }
+  const rowAstIds = new Set(pickle.astNodeIds);
+  const counts = new Map<string, number>();
+  for (const examples of scenario.examples) {
+    const table = examples.name.trim();
+    const before = counts.get(table) ?? 0;
+    const index = examples.tableBody.findIndex((r) => rowAstIds.has(r.id));
+    if (index >= 0) {
+      return `${table} #${before + index + 1}`.trim();
+    }
+    counts.set(table, before + examples.tableBody.length);
+  }
+  return undefined;
 }
