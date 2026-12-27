@@ -57,7 +57,7 @@
     "@cucumber/cucumber": ">=10.8.0"
   },
   "dependencies": {
-    "@cucumber/messages": "^34.0.0",
+    "@cucumber/messages": "^35.0.0",
     "ci-info": "^4.0.0"
   },
   "devDependencies": {
