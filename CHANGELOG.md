@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0
+
+### Added
+
+- **Rows of a Scenario Outline keep separate histories in Qualflare.** All rows of an outline whose
+  name has no `<placeholder>` were one test case. The report now says which row it is, by the name of
+  the Examples table and the position in it, and Qualflare names it `Cart › Pay › small #1`. Nothing
+  to change in your project. The next upload renames the case and keeps its history: the first row
+  has it, the other rows start a new one. Rows with a name of their own (`Pay by <method>`) stay as
+  they are.
+
 ## 0.7.3
 
 No code change. Re-publishes 0.7.2 under a new version so the release is created
