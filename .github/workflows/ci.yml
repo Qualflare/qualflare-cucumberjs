@@ -13,8 +13,8 @@ jobs:
     name: Build, lint, typecheck, unit test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # The devDependency (@cucumber/cucumber ^13.2.1) requires Node
           # 22/24/26 (confirmed via `npm view @cucumber/cucumber@13 engines`)
@@ -54,8 +54,8 @@ jobs:
           - cucumber: '^13.0.0'
             node: '22'
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -78,7 +78,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: unit
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Node 24, for its npm 11. Dependabot regenerates package-lock.json with
       # npm 11, which dedupes the wildcard `@types/node: *` that the framework
       # packages depend on; npm 10 (Node 20 and 22) then rejects that lockfile as
@@ -88,7 +88,7 @@ jobs:
       # This is the build runtime only. `engines` still allows >=18, and the
       # framework matrix below picks its own Node per leg -- do not fold this
       # value into those.
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           cache: npm
@@ -137,6 +137,6 @@ jobs:
 
   component-list:
     # The same list that a release needs, so that a problem shows here and not on release day.
-    uses: Qualflare/.github/.github/workflows/component-list.yml@0b12a76e8c9d3de9339f2edd3c358d55a85375bc # 2026-12-25
+    uses: Qualflare/.github/.github/workflows/component-list.yml@a56a93febdfcfc2f9beea0c215a5a44693b024da # 2027-01-02
     with:
       ecosystem: npm
